@@ -1,0 +1,8 @@
+name: Voidtongue
+version: '${version}'
+
+main: me.rime.minecraft.voidtongue.Voidtongue
+api-version: '26.3'
+load: POSTWORLD
+
+authors: [ ioasaph ]
