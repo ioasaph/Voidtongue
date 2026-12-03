@@ -6,6 +6,7 @@ import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.data.Caster
 import me.rime.minecraft.voidtongue.event.SpellCastEvent
 import me.rime.minecraft.voidtongue.spell.*
+import me.rime.minecraft.voidtongue.util.debounce
 import me.rime.minecraft.voidtongue.util.log
 import me.rime.minecraft.voidtongue.util.now
 import java.lang.reflect.Constructor
@@ -13,6 +14,7 @@ import java.lang.reflect.Constructor
 class SpellService : AbstractService {
     companion object {
         const val CAST_DEBOUNCE: Int = 5
+        const val SPELL_COOLDOWN: Int = 20 // TODO Add proper cooldowns
     }
 
     val activeSpells: Set<AbstractSpell>; get() = this._active
@@ -56,19 +58,16 @@ class SpellService : AbstractService {
         if (!event.callEvent())
             return false
 
+        spell.caster.spellCooldowns[spell.meta] = debounce(SPELL_COOLDOWN)
+        spell.caster.spellDebounce = debounce(CAST_DEBOUNCE)
         this._active.add(spell)
-        spell.caster.lastCastTick = now
         return true
     }
 
     fun canCastSpell(caster: Caster, meta: SpellMeta): Boolean {
-        if (caster.lastCastTick != -1) {
-            val delta: Int = now - caster.lastCastTick
-            if (delta < CAST_DEBOUNCE)
-                return false
-        }
-
-        return meta.policy.filter { it.precast }.all { true }
+        return !caster.spellDebounce()
+                && caster.spellCooldowns[meta]?.invoke() == true
+                && meta.policy.filter { it.precast }.all { true }
     }
 
     fun canCastSpell(spell: AbstractSpell): Boolean

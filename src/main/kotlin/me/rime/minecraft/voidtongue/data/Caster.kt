@@ -1,6 +1,9 @@
 package me.rime.minecraft.voidtongue.data
 
 import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.spell.SpellMeta
+import me.rime.minecraft.voidtongue.util.Debounce
+import me.rime.minecraft.voidtongue.util.debounce
 import org.bukkit.entity.Player
 
 val Player.caster: Caster?
@@ -9,11 +12,13 @@ val Player.caster: Caster?
 class Caster {
     val player: Player
 
-    var lastCastTick: Int
+    val spellCooldowns: MutableMap<SpellMeta, Debounce>
+    var spellDebounce: Debounce
 
     constructor(player: Player) {
         this.player = player
 
-        this.lastCastTick = -1
+        this.spellCooldowns = mutableMapOf()
+        this.spellDebounce = debounce(5)
     }
 }

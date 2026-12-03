@@ -7,7 +7,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 
 /** Custom item class for special items with extended functionality. */
-abstract class AbstractItem {
+abstract class AbstractItem : Listener {
     /** The unique string ID of the item. */
     protected val id: String
 
@@ -23,9 +23,7 @@ abstract class AbstractItem {
     protected constructor(id: String) {
         this.id = id
         this.namespace = Voidtongue.getNamespace("item/${id}")
-
-        if (this is Listener)
-            Voidtongue.registerListener(this)
+        Voidtongue.registerListener(this)
     }
 
     /**

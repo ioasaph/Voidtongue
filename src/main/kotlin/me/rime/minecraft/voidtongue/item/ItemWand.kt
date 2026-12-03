@@ -12,7 +12,7 @@ import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 
-class ItemWand : AbstractItem("wand"), Listener {
+class ItemWand : AbstractItem("wand") {
     override fun build(): ItemStack {
         val wand: ItemStack = ItemStack(Material.STICK, 1)
 

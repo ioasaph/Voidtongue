@@ -2,29 +2,30 @@ package me.rime.minecraft.voidtongue.service
 
 import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.data.Caster
+import me.rime.minecraft.voidtongue.event.CasterLoadEvent
+import me.rime.minecraft.voidtongue.event.CasterRemoveEvent
 import me.rime.minecraft.voidtongue.listener.CasterListener
-import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import kotlin.collections.toSet
 
 class CasterService : AbstractService {
     private val casters: MutableMap<Player, Caster> = mutableMapOf()
 
-    constructor() {
+    constructor() : super() {
         Voidtongue.registerListener(CasterListener())
     }
 
     fun getCaster(player: Player): Caster? = this.casters[player]
 
     fun loadCaster(player: Player): Caster {
-        var user: Caster? = this.getCaster(player)
-        if (user != null)
-            return user
+        var caster: Caster? = this.getCaster(player)
+        if (caster != null)
+            return caster
 
-        user = Caster(player)
-        this.casters[player] = user
+        caster = Caster(player)
+        this.casters[player] = caster
 
-        return user
+        CasterLoadEvent(caster).callEvent()
+        return caster
     }
 
     fun saveCaster(caster: Caster) {
@@ -32,6 +33,8 @@ class CasterService : AbstractService {
     }
 
     fun removeCaster(caster: Caster) {
+        CasterRemoveEvent(caster).callEvent()
+
         this.saveCaster(caster)
         this.casters.remove(caster.player)
     }
