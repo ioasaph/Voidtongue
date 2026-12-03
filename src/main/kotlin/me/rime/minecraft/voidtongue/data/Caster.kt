@@ -9,7 +9,11 @@ val Player.caster: Caster?
 class Caster {
     val player: Player
 
+    var lastCastTick: Int
+
     constructor(player: Player) {
         this.player = player
+
+        this.lastCastTick = -1
     }
 }

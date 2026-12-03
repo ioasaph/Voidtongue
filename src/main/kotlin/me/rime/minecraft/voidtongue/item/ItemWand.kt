@@ -1,0 +1,38 @@
+package me.rime.minecraft.voidtongue.item
+
+import me.rime.minecraft.voidtongue.util.format
+import org.bukkit.Material
+import org.bukkit.entity.LivingEntity
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
+import org.bukkit.event.entity.PlayerDeathEvent
+import org.bukkit.inventory.Inventory
+import org.bukkit.inventory.InventoryHolder
+import org.bukkit.inventory.ItemFlag
+import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.ItemMeta
+
+class ItemWand : AbstractItem("wand"), Listener {
+    override fun build(): ItemStack {
+        val wand: ItemStack = ItemStack(Material.STICK, 1)
+
+        wand.editMeta { meta: ItemMeta ->
+            meta.customName(format("<!i><yellow>Wand"))
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS)
+            meta.setMaxStackSize(1)
+        }
+
+        return wand
+    }
+
+    fun containsWand(inventory: Inventory?): Boolean =
+        inventory?.storageContents?.any(this::isInstance) == true
+
+    fun hasWand(holder: InventoryHolder?): Boolean = this.containsWand(holder?.inventory)
+    fun hasWandEquipped(caster: LivingEntity?): Boolean = this.isInstance(caster?.equipment?.itemInMainHand)
+
+    @EventHandler
+    fun onWandDropDeath(event: PlayerDeathEvent) { // Prevent wands being lost on death
+        event.drops.removeIf(this::isInstance)
+    }
+}

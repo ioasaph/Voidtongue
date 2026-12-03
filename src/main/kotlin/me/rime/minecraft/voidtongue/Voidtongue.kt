@@ -1,6 +1,7 @@
 package me.rime.minecraft.voidtongue
 
 import me.rime.minecraft.voidtongue.service.CasterService
+import me.rime.minecraft.voidtongue.service.SpellService
 import me.rime.minecraft.voidtongue.util.log
 import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
@@ -12,10 +13,9 @@ class Voidtongue : JavaPlugin() {
         lateinit var plugin: Voidtongue
 
         lateinit var casterService: CasterService
+        lateinit var spellService: SpellService
 
-        fun getNamespace(id: String): NamespacedKey {
-            return NamespacedKey(plugin, id)
-        }
+        fun getNamespace(id: String): NamespacedKey = NamespacedKey(plugin, id)
 
         fun registerListener(listener: Listener) {
             Bukkit.getPluginManager().registerEvents(listener, plugin)
@@ -27,6 +27,7 @@ class Voidtongue : JavaPlugin() {
         plugin = this
 
         casterService = CasterService()
+        spellService = SpellService()
     }
 
     override fun onDisable() {

@@ -43,8 +43,6 @@ class CasterService : AbstractService {
     }
 
     override fun stop() {
-        this.casters.values
-            .toSet()
-            .forEach(this::removeCaster)
+        this.casters.values.forEach(this::removeCaster)
     }
 }

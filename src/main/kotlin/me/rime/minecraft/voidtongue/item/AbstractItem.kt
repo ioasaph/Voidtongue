@@ -52,7 +52,6 @@ abstract class AbstractItem {
      * @param item The item to check
      * @return True if the item is: not null, not empty and has the same ID
      */
-    fun isInstance(item: ItemStack?): Boolean {
-        return item?.itemMeta?.persistentDataContainer?.has(this.namespace) == true
-    }
+    fun isInstance(item: ItemStack?): Boolean =
+        item?.itemMeta?.persistentDataContainer?.has(this.namespace) == true
 }
