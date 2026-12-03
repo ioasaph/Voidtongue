@@ -1,6 +1,7 @@
 package me.rime.minecraft.voidtongue.service
 
 import io.ktor.http.ContentType.Application.Json
+import io.ktor.server.application.Application
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import kotlinx.serialization.json.Json
@@ -11,6 +12,7 @@ import me.rime.minecraft.voidtongue.event.CasterLoadEvent
 import me.rime.minecraft.voidtongue.event.CasterRemoveEvent
 import me.rime.minecraft.voidtongue.service.web.RecogniserData
 import me.rime.minecraft.voidtongue.service.web.SpellResponse
+import me.rime.minecraft.voidtongue.service.web.game
 import me.rime.minecraft.voidtongue.util.log
 import org.bukkit.event.EventHandler
 import kotlin.io.encoding.Base64
@@ -33,8 +35,8 @@ class WebService : AbstractService {
         this._server = embeddedServer(
             factory = Netty,
             port = config.getInt("web.port"),
-            host = config.getString("web.host")!!
-        ) { }
+            host = config.getString("web.host")!!,
+        ) { game() }
 
         this.spellList = Voidtongue.spellService.spells
             .map { meta -> SpellResponse(meta.id, meta.phrases) }
@@ -43,8 +45,15 @@ class WebService : AbstractService {
         this._server.start(wait = false)
     }
 
-    @EventHandler fun onCasterLoad(event: CasterLoadEvent) = this.createNewSession(event.caster)
-    @EventHandler fun onCasterRemove(event: CasterRemoveEvent) = this.removeToken(event.caster)
+    @EventHandler
+    fun onCasterLoad(event: CasterLoadEvent) {
+        this.createNewSession(event.caster)
+    }
+
+    @EventHandler
+    fun onCasterRemove(event: CasterRemoveEvent) {
+        this.removeToken(event.caster)
+    }
 
     fun getCasterByToken(token: String): Caster? = this._tokens[token]
 
@@ -76,7 +85,7 @@ class WebService : AbstractService {
     private fun generateToken(): String {
         val random: Random = Random.Default
         val token: Array<Char> = Array(TOKEN_LENGTH) {
-            TOKEN_CHARSET[random.nextInt(0, TOKEN_LENGTH)]
+            TOKEN_CHARSET[random.nextInt(0, TOKEN_CHARSET.count())]
         }
 
         return token.joinToString("")

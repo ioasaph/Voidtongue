@@ -7,7 +7,8 @@ import org.bukkit.event.player.PlayerEvent
 class CasterRemoveEvent : PlayerEvent {
     companion object {
         private val HANDLERS: HandlerList = HandlerList()
-        fun getHandlerList(): HandlerList = HANDLERS
+
+        @JvmStatic fun getHandlerList(): HandlerList = HANDLERS
     }
 
     override fun getHandlers(): HandlerList = HANDLERS

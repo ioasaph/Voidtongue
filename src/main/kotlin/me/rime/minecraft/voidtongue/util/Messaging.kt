@@ -18,6 +18,6 @@ fun log(message: String, level: Level = Level.INFO) =
 fun format(message: String): Component = mm.deserialize(message)
 
 fun Player.log(message: String) =
-    this.sendMessage(prefix.appendSpace().append(format(message)))
+    this.sendMessage(prefix.append(format(message)))
 
 fun Caster.log(message: String) = this.player.log(message)

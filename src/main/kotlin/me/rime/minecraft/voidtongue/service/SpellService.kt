@@ -77,7 +77,11 @@ class SpellService : AbstractService {
         val classes: ImmutableSet<ClassPath.ClassInfo> = ClassPath.from(Voidtongue::class.java.classLoader).allClasses
         val discovered: MutableMap<SpellMeta, SpellConstructor> = mutableMapOf()
 
+        val pkg: String = AbstractSpell::class.java.packageName
         for (info in classes) {
+            if (!info.packageName.startsWith(pkg))
+                continue
+
             val clazz: Class<*> = info.load()
             if (clazz.superclass != AbstractSpell::class.java)
                 continue

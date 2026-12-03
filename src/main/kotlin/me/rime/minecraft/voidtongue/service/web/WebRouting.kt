@@ -1,19 +1,21 @@
 package me.rime.minecraft.voidtongue.service.web
 
 import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.*
 import io.ktor.server.plugins.*
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.ratelimit.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import net.kyori.adventure.text.serializer.json.JSONComponentSerializer.json
+import kotlinx.serialization.json.Json
+import me.rime.minecraft.voidtongue.Voidtongue
 import kotlin.time.Duration.Companion.seconds
 
 fun cleanPhrase(phrase: String): String = phrase.trim().lowercase().replace('-', ' ')
 
 fun Application.game() {
-    install(ContentNegotiation) { json() }
+    install(ContentNegotiation) { json(Json) }
     install(RateLimit) {
         register(RateLimitName("game")) {
             rateLimiter(limit = 60, refillPeriod = 60.seconds)
@@ -29,10 +31,14 @@ fun Application.game() {
         rateLimit(RateLimitName("game")) {
             install(AuthCaster)
 
-            route("/game") {
-                get("/spells") {
+            get("/spells") {
+                call.respond(HttpStatusCode.OK, Voidtongue.webService.spellList)
+            }
+        }
 
-                }
+        route("{...}") {
+            handle {
+                call.respond(HttpStatusCode.NotFound, StatusResponse(false))
             }
         }
     }
