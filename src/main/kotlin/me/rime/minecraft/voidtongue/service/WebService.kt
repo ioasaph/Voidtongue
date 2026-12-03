@@ -4,6 +4,8 @@ import io.ktor.http.ContentType.Application.Json
 import io.ktor.server.application.Application
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.config
@@ -31,18 +33,21 @@ class WebService : AbstractService {
     private val _tokens: MutableMap<String, Caster>
     private val _server: EmbeddedServer<*, *>
 
+    private var _prefix: String
+
     constructor() : super() {
         this._tokens = mutableMapOf()
         this._server = embeddedServer(
             factory = Netty,
             port = config.getInt("web.port"),
             host = config.getString("web.host")!!,
-        ) { game() }
+        ) { game()}
 
         this.spellList = Voidtongue.spellService.spells
             .map { meta -> SpellResponse(meta.id, meta.phrases) }
             .toTypedArray()
 
+        this._prefix = "http://"
         this._server.start(wait = false)
     }
 
@@ -68,7 +73,7 @@ class WebService : AbstractService {
                 .encodeToByteArray()
         )
 
-        val link: String = "${config.getString("web.recogniser")}?data=$encoded"
+        val link: String = "${this._prefix}${config.getString("web.recogniser")}?data=$encoded"
         task {
             caster.log("New session created,<yellow><click:open_url:$link> [CLICK HERE] </click><reset>to open")
             caster.log("Reset your session by running<yellow><click:run_command:/session> /session </click><reset>or rejoining")

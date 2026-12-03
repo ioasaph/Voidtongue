@@ -125,6 +125,11 @@
             <artifactId>kotlinx-serialization-json</artifactId>
             <version>1.13.0</version>
         </dependency>
+        <dependency>
+            <groupId>io.ktor</groupId>
+            <artifactId>ktor-server-cors-jvm</artifactId>
+            <version>${ktor.version}</version>
+        </dependency>
 
         <!-- Minecraft -->
         <dependency>
@@ -132,6 +137,12 @@
             <artifactId>paper-api</artifactId>
             <version>26.3.build.273-stable</version>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.ktor</groupId>
+            <artifactId>ktor-server-cors</artifactId>
+            <version>3.6.2</version>
+            <scope>implementation</scope>
         </dependency>
     </dependencies>
 </project>

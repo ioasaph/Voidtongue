@@ -1,16 +1,19 @@
 package me.rime.minecraft.voidtongue.service.web
 
 import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.json
+import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
+import io.ktor.server.application.install
 import io.ktor.server.plugins.*
 import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.ratelimit.*
-import io.ktor.server.request.receive
+import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.json.Json
 import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.config
 import me.rime.minecraft.voidtongue.data.Caster
 import me.rime.minecraft.voidtongue.spell.SpellMeta
 import me.rime.minecraft.voidtongue.util.task
@@ -26,6 +29,11 @@ fun Application.game() {
     }
 
     routing {
+        install(CORS) {
+            allowHeader(HttpHeaders.Authorization)
+            anyHost()
+        }
+
         get("/") {
             call.respond(HttpStatusCode.OK, StatusResponse(true, null))
         }

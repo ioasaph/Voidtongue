@@ -9,7 +9,6 @@ import io.ktor.util.*
 import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.data.Caster
 
-private val header: String = "Authorisation"
 private val key = AttributeKey<Caster>("RequestCaster")
 
 val ApplicationCall.caster: Caster
@@ -19,9 +18,9 @@ private fun normaliseIPV6(ip: String) = ip.removePrefix("::ffff:")
 
 val AuthCaster = createRouteScopedPlugin(name = "AuthCaster") {
     onCall { call ->
-        val token: String? = call.request.header(header)
+        val token: String? = call.request.header(HttpHeaders.Authorization)
         if (token == null) {
-            call.respond(HttpStatusCode.Unauthorized, StatusResponse(false, "Missing $header header."))
+            call.respond(HttpStatusCode.Unauthorized, StatusResponse(false, "Missing ${HttpHeaders.Authorization} header."))
             return@onCall
         }
 
