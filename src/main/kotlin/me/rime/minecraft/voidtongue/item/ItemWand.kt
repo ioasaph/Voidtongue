@@ -4,7 +4,6 @@ import me.rime.minecraft.voidtongue.util.format
 import org.bukkit.Material
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
-import org.bukkit.event.Listener
 import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder

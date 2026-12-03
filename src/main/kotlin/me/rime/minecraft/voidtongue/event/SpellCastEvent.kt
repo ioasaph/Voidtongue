@@ -1,7 +1,6 @@
 package me.rime.minecraft.voidtongue.event
 
 import me.rime.minecraft.voidtongue.spell.AbstractSpell
-import me.rime.minecraft.voidtongue.spell.SpellCancelReason
 import me.rime.minecraft.voidtongue.spell.SpellContext
 import org.bukkit.event.Cancellable
 import org.bukkit.event.HandlerList

@@ -6,6 +6,9 @@ import org.bukkit.entity.Player
 
 abstract class AbstractSpell {
     val context: SpellContext
+
+    var initialised: Boolean
+        private set
     var cancelled: Boolean
         private set
 
@@ -16,7 +19,13 @@ abstract class AbstractSpell {
 
     protected constructor(context: SpellContext) {
         this.context = context
+
+        this.initialised = false
         this.cancelled = false
+    }
+
+    open fun init() {
+        this.initialised = true
     }
 
     abstract fun tick()

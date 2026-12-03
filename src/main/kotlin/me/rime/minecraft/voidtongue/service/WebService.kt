@@ -1,9 +1,19 @@
 package me.rime.minecraft.voidtongue.service
 
+import io.ktor.http.ContentType.Application.Json
+import io.ktor.server.engine.*
+import io.ktor.server.netty.*
+import kotlinx.serialization.json.Json
+import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.config
 import me.rime.minecraft.voidtongue.data.Caster
 import me.rime.minecraft.voidtongue.event.CasterLoadEvent
 import me.rime.minecraft.voidtongue.event.CasterRemoveEvent
+import me.rime.minecraft.voidtongue.service.web.RecogniserData
+import me.rime.minecraft.voidtongue.service.web.SpellResponse
+import me.rime.minecraft.voidtongue.util.log
 import org.bukkit.event.EventHandler
+import kotlin.io.encoding.Base64
 import kotlin.random.Random
 
 class WebService : AbstractService {
@@ -13,26 +23,55 @@ class WebService : AbstractService {
             .toCharArray()
     }
 
+    val spellList: Array<SpellResponse>
+
     private val _tokens: MutableMap<String, Caster>
+    private val _server: EmbeddedServer<*, *>
 
     constructor() : super() {
         this._tokens = mutableMapOf()
+        this._server = embeddedServer(
+            factory = Netty,
+            port = config.getInt("web.port"),
+            host = config.getString("web.host")!!
+        ) { }
+
+        this.spellList = Voidtongue.spellService.spells
+            .map { meta -> SpellResponse(meta.id, meta.phrases) }
+            .toTypedArray()
+
+        this._server.start(wait = false)
     }
 
-    @EventHandler fun onCasterLoad(event: CasterLoadEvent) = this.resetToken(event.caster)
-    @EventHandler fun onCasterRemove(event: CasterRemoveEvent) = this.removeTokens(event.caster)
+    @EventHandler fun onCasterLoad(event: CasterLoadEvent) = this.createNewSession(event.caster)
+    @EventHandler fun onCasterRemove(event: CasterRemoveEvent) = this.removeToken(event.caster)
 
     fun getCasterByToken(token: String): Caster? = this._tokens[token]
 
-    fun resetToken(caster: Caster): String {
+    fun createNewSession(caster: Caster) {
+        val api: String = "${config.getString("web.host")}:${config.getString("web.port")}"
+        val data: RecogniserData = RecogniserData(this.resetToken(caster), api)
+
+        val encoded: String = Base64.encode(
+            Json { }
+                .encodeToString(data)
+                .encodeToByteArray()
+        )
+
+        val link: String = "${config.getString("web.recogniser")}?data=$encoded"
+        caster.log("New session created,<yellow><click:open_url:$link> [CLICK HERE] </click><reset>to open")
+        caster.log("Reset your session by running<yellow><click:run_command:/session> /session </click><reset>or rejoining")
+    }
+
+    private fun resetToken(caster: Caster): String {
         val token: String = this.generateToken()
 
-        this.removeTokens(caster)
+        this.removeToken(caster)
         this._tokens[token] = caster
         return token
     }
 
-    private fun removeTokens(caster: Caster) = this._tokens.entries.removeIf { it.value == caster }
+    private fun removeToken(caster: Caster) = this._tokens.entries.removeIf { it.value == caster }
 
     private fun generateToken(): String {
         val random: Random = Random.Default
@@ -44,5 +83,6 @@ class WebService : AbstractService {
     }
 
     override fun stop() {
+        this._server.stop()
     }
 }

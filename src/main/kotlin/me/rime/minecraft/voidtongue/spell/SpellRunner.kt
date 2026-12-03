@@ -26,11 +26,12 @@ class SpellRunner(private val _active: MutableSet<AbstractSpell>) : BukkitRunnab
     }
 
     private fun tick(spell: AbstractSpell) {
-        val result: Result<Unit> = spell.runCatching { tick() }
+        val result: Result<Unit> = spell.runCatching { if (!initialised) init(); tick() }
         if (result.isSuccess)
             return
 
         log("Error while ticking spell ${spell.meta.id} (${this.javaClass.canonicalName}) cast by ${spell.caster.player.name}", Level.SEVERE)
+        log(spell.toString())
         log(result.exceptionOrNull()!!.stackTraceToString(), Level.SEVERE)
 
         spell.caster.log("<red>An error occurred while casting ${spell.meta.name}.")
