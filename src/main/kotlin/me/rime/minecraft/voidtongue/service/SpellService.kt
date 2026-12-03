@@ -6,6 +6,7 @@ import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.data.Caster
 import me.rime.minecraft.voidtongue.event.SpellCastEvent
 import me.rime.minecraft.voidtongue.spell.*
+import me.rime.minecraft.voidtongue.util.Debounce
 import me.rime.minecraft.voidtongue.util.debounce
 import me.rime.minecraft.voidtongue.util.log
 import java.lang.reflect.Constructor
@@ -33,28 +34,34 @@ class SpellService : AbstractService {
         this._runner.runTaskTimer(Voidtongue.plugin, 0, 1)
     }
 
-    fun castSpell(caster: Caster, meta: SpellMeta): Boolean {
+    fun castSpell(caster: Caster, meta: SpellMeta) {
         if (!this.canCastSpell(caster, meta))
-            return false
+            return
 
         val context: SpellContext = SpellContext(caster, meta)
         val spell: AbstractSpell = this._spells[meta]!!(context)
 
         val event: SpellCastEvent = SpellCastEvent(spell)
         if (!event.callEvent())
-            return false
+            return
 
         spell.caster.spellCooldowns[spell.meta] = debounce(SPELL_COOLDOWN)
         spell.caster.spellDebounce = debounce(CAST_DEBOUNCE)
         this._active.add(spell)
-        return true
     }
 
     fun canCastSpell(caster: Caster, meta: SpellMeta): Boolean {
-        return !caster.spellDebounce()
-                && caster.spellCooldowns[meta]?.invoke() == true
-                && meta.policy.filter { it.precast }.all { true }
+        if (!caster.spellDebounce())
+            return false
+
+        val cooldown: Debounce? = caster.spellCooldowns[meta]
+        if (cooldown != null && !cooldown())
+            return false
+
+        return meta.policy.filter { it.precast }.all { true }
     }
+
+    fun getSpellById(id: String): SpellMeta? = this._spells.keys.firstOrNull { it.id == id }
 
     fun shouldCancelSpell(spell: AbstractSpell): Boolean
         = !spell.meta.policy.filter { !it.precast }.all { true }

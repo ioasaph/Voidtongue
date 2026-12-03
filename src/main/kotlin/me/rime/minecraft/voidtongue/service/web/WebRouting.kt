@@ -6,19 +6,21 @@ import io.ktor.server.application.*
 import io.ktor.server.plugins.*
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.ratelimit.*
+import io.ktor.server.request.receive
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.json.Json
 import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.data.Caster
+import me.rime.minecraft.voidtongue.spell.SpellMeta
+import me.rime.minecraft.voidtongue.util.task
 import kotlin.time.Duration.Companion.seconds
-
-fun cleanPhrase(phrase: String): String = phrase.trim().lowercase().replace('-', ' ')
 
 fun Application.game() {
     install(ContentNegotiation) { json(Json) }
     install(RateLimit) {
         register(RateLimitName("game")) {
-            rateLimiter(limit = 60, refillPeriod = 60.seconds)
+            rateLimiter(limit = 1, refillPeriod = 1.seconds)
             requestKey { call -> call.request.origin.remoteHost }
         }
     }
@@ -33,6 +35,24 @@ fun Application.game() {
 
             get("/spells") {
                 call.respond(HttpStatusCode.OK, Voidtongue.webService.spellList)
+            }
+
+            post("/cast") {
+                val request: CastRequest = call.receive<CastRequest>()
+                val meta: SpellMeta? = Voidtongue.spellService.getSpellById(request.id)
+                if (meta == null) {
+                    call.respond(HttpStatusCode.BadRequest, StatusResponse(false, "Invalid spell."))
+                    return@post
+                }
+
+                val caster: Caster = call.caster
+                if (!Voidtongue.spellService.canCastSpell(caster, meta)) {
+                    call.respond(HttpStatusCode.BadRequest, StatusResponse(false, "Cannot cast spell."))
+                    return@post
+                }
+
+                call.respond(HttpStatusCode.OK, StatusResponse(true))
+                task { Voidtongue.spellService.castSpell(caster, meta) }
             }
         }
 
