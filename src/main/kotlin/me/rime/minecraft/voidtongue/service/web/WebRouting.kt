@@ -27,38 +27,40 @@ fun Application.game() {
 
     routing {
         get("/") {
-            call.respond(HttpStatusCode.OK, StatusResponse())
+            call.respond(HttpStatusCode.OK, StatusResponse(true, null))
         }
 
-        rateLimit(RateLimitName("game")) {
+        route("/game") {
             install(AuthCaster)
 
-            get("/spells") {
-                call.respond(HttpStatusCode.OK, Voidtongue.webService.spellList)
-            }
-
-            post("/cast") {
-                val request: CastRequest = call.receive<CastRequest>()
-                val meta: SpellMeta? = Voidtongue.spellService.getSpellById(request.id)
-                if (meta == null) {
-                    call.respond(HttpStatusCode.BadRequest, StatusResponse(false, "Invalid spell."))
-                    return@post
+            rateLimit(RateLimitName("game")) {
+                get("/spells") {
+                    call.respond(HttpStatusCode.OK, Voidtongue.webService.spellList)
                 }
 
-                val caster: Caster = call.caster
-                if (!Voidtongue.spellService.canCastSpell(caster, meta)) {
-                    call.respond(HttpStatusCode.BadRequest, StatusResponse(false, "Cannot cast spell."))
-                    return@post
-                }
+                post("/cast") {
+                    val request: CastRequest = call.receive<CastRequest>()
+                    val meta: SpellMeta? = Voidtongue.spellService.getSpellById(request.id)
+                    if (meta == null) {
+                        call.respond(HttpStatusCode.BadRequest, StatusResponse(false, "Invalid spell."))
+                        return@post
+                    }
 
-                call.respond(HttpStatusCode.OK, StatusResponse(true))
-                task { Voidtongue.spellService.castSpell(caster, meta) }
+                    val caster: Caster = call.caster
+                    if (!Voidtongue.spellService.canCastSpell(caster, meta)) {
+                        call.respond(HttpStatusCode.BadRequest, StatusResponse(false, "Cannot cast spell."))
+                        return@post
+                    }
+
+                    call.respond(HttpStatusCode.OK, StatusResponse(true, null))
+                    task { Voidtongue.spellService.castSpell(caster, meta) }
+                }
             }
         }
 
         route("{...}") {
             handle {
-                call.respond(HttpStatusCode.NotFound, StatusResponse(false))
+                call.respond(HttpStatusCode.NotFound, StatusResponse(false, "Are you lost, babygirl?"))
             }
         }
     }

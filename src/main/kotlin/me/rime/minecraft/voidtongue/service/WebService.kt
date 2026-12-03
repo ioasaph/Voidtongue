@@ -14,6 +14,7 @@ import me.rime.minecraft.voidtongue.service.web.RecogniserData
 import me.rime.minecraft.voidtongue.service.web.SpellResponse
 import me.rime.minecraft.voidtongue.service.web.game
 import me.rime.minecraft.voidtongue.util.log
+import me.rime.minecraft.voidtongue.util.task
 import org.bukkit.event.EventHandler
 import kotlin.io.encoding.Base64
 import kotlin.random.Random
@@ -68,8 +69,10 @@ class WebService : AbstractService {
         )
 
         val link: String = "${config.getString("web.recogniser")}?data=$encoded"
-        caster.log("New session created,<yellow><click:open_url:$link> [CLICK HERE] </click><reset>to open")
-        caster.log("Reset your session by running<yellow><click:run_command:/session> /session </click><reset>or rejoining")
+        task {
+            caster.log("New session created,<yellow><click:open_url:$link> [CLICK HERE] </click><reset>to open")
+            caster.log("Reset your session by running<yellow><click:run_command:/session> /session </click><reset>or rejoining")
+        }
     }
 
     private fun resetToken(caster: Caster): String {

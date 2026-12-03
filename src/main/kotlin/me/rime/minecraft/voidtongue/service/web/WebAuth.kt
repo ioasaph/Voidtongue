@@ -1,11 +1,10 @@
 package me.rime.minecraft.voidtongue.service.web
 
-import io.ktor.http.HttpStatusCode
+import io.ktor.http.*
 import io.ktor.server.application.*
-import io.ktor.server.plugins.origin
-import io.ktor.server.request.header
-import io.ktor.server.request.host
-import io.ktor.server.response.respond
+import io.ktor.server.plugins.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
 import io.ktor.util.*
 import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.data.Caster
@@ -18,7 +17,7 @@ val ApplicationCall.caster: Caster
 
 private fun normaliseIPV6(ip: String) = ip.removePrefix("::ffff:")
 
-val AuthCaster = createApplicationPlugin(name = "AuthCaster") {
+val AuthCaster = createRouteScopedPlugin(name = "AuthCaster") {
     onCall { call ->
         val token: String? = call.request.header(header)
         if (token == null) {

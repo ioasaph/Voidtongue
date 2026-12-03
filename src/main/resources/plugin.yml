@@ -2,7 +2,7 @@ name: Voidtongue
 version: '${version}'
 
 main: me.rime.minecraft.voidtongue.Voidtongue
-api-version: '1.21.11'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [ ioasaph ]
