@@ -1,4 +1,4 @@
 web:
   host: "127.0.0.1"
   port: 8080
-  recogniser: "https://ioasaph.github.io/recognise"
+  recogniser: "https://vt.rime.me"

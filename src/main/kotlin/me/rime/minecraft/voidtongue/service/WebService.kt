@@ -1,11 +1,7 @@
 package me.rime.minecraft.voidtongue.service
 
-import io.ktor.http.ContentType.Application.Json
-import io.ktor.server.application.Application
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.config
@@ -64,7 +60,7 @@ class WebService : AbstractService {
     fun getCasterByToken(token: String): Caster? = this._tokens[token]
 
     fun createNewSession(caster: Caster) {
-        val api: String = "${config.getString("web.host")}:${config.getString("web.port")}"
+        val api: String = "${this._prefix}${config.getString("web.host")}:${config.getString("web.port")}"
         val data: RecogniserData = RecogniserData(this.resetToken(caster), api)
 
         val encoded: String = Base64.encode(
@@ -73,9 +69,9 @@ class WebService : AbstractService {
                 .encodeToByteArray()
         )
 
-        val link: String = "${this._prefix}${config.getString("web.recogniser")}?data=$encoded"
+        val link: String = "${config.getString("web.recogniser")}?data=$encoded"
         task {
-            caster.log("New session created,<yellow><click:open_url:$link> [CLICK HERE] </click><reset>to open")
+            caster.log("New session created <green><click:open_url:$link>[OPEN]</click><reset> <yellow><click:copy_to_clipboard:$link>[COPY]</click>")
             caster.log("Reset your session by running<yellow><click:run_command:/session> /session </click><reset>or rejoining")
         }
     }
