@@ -60,7 +60,8 @@ class WebService : AbstractService {
     fun getCasterByToken(token: String): Caster? = this._tokens[token]
 
     fun createNewSession(caster: Caster) {
-        val api: String = "${this._prefix}${config.getString("web.host")}:${config.getString("web.port")}"
+        val ip: String = caster.player.virtualHost?.hostName ?: "localhost"
+        val api: String = "${this._prefix}$ip:${config.getString("web.port")}"
         val data: RecogniserData = RecogniserData(this.resetToken(caster), api)
 
         val encoded: String = Base64.encode(
@@ -71,8 +72,11 @@ class WebService : AbstractService {
 
         val link: String = "${config.getString("web.recogniser")}?data=$encoded"
         task {
-            caster.log("New session created <green><click:open_url:$link>[OPEN]</click><reset> <yellow><click:copy_to_clipboard:$link>[COPY]</click>")
-            caster.log("Reset your session by running<yellow><click:run_command:/session> /session </click><reset>or rejoining")
+            caster.log("""
+                New session created <yellow><click:open_url:'$link'>[OPEN]</click><reset>
+                <dark_grey>ⓘ <grey><i>Reset your session by rejoining.
+                <dark_grey>ⓘ <grey><i>Speech recognition is client-sided, and only fully-formed spells are sent to the server.
+            """.trimIndent())
         }
     }
 
