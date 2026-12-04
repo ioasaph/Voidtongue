@@ -7,14 +7,16 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.util.*
 import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.config
 import me.rime.minecraft.voidtongue.data.Caster
+
+val cf: Boolean = config.getBoolean("web.cf_tunnel")
+const val cfConnectingIp: String = "CF-Connecting-IP"
 
 private val key = AttributeKey<Caster>("RequestCaster")
 
 val ApplicationCall.caster: Caster
     get() = attributes[key]
-
-private fun normaliseIPV6(ip: String) = ip.removePrefix("::ffff:")
 
 val AuthCaster = createRouteScopedPlugin(name = "AuthCaster") {
     onCall { call ->
@@ -30,7 +32,10 @@ val AuthCaster = createRouteScopedPlugin(name = "AuthCaster") {
             return@onCall
         }
 
-        val requestIp: String = normaliseIPV6(call.request.origin.remoteHost)
+        var requestIp: String = call.request.origin.remoteHost
+        if (cf)
+            requestIp = call.request.header(cfConnectingIp) ?: requestIp
+
         val casterIp: String = caster.player.address?.address?.hostAddress ?: "0.0.0.0"
         if (requestIp != casterIp) {
             call.respond(HttpStatusCode.Forbidden, StatusResponse(false, "Identity mismatch."))

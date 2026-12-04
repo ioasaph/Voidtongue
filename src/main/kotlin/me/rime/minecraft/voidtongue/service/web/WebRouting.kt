@@ -34,6 +34,9 @@ fun Application.game() {
             allowHeader(HttpHeaders.ContentType)
             allowMethod(HttpMethod.Get)
             allowMethod(HttpMethod.Post)
+
+            if (cf)
+                allowHeader(cfConnectingIp)
         }
 
         get("/") {

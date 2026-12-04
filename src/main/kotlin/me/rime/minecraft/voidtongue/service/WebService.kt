@@ -13,6 +13,7 @@ import me.rime.minecraft.voidtongue.service.web.SpellResponse
 import me.rime.minecraft.voidtongue.service.web.game
 import me.rime.minecraft.voidtongue.util.log
 import me.rime.minecraft.voidtongue.util.task
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import kotlin.io.encoding.Base64
 import kotlin.random.Random
@@ -29,21 +30,18 @@ class WebService : AbstractService {
     private val _tokens: MutableMap<String, Caster>
     private val _server: EmbeddedServer<*, *>
 
-    private var _prefix: String
-
     constructor() : super() {
         this._tokens = mutableMapOf()
         this._server = embeddedServer(
             factory = Netty,
-            port = config.getInt("web.port"),
             host = config.getString("web.host")!!,
-        ) { game()}
+            port = config.getInt("web.port")
+        ) { game() }
 
         this.spellList = Voidtongue.spellService.spells
             .map { meta -> SpellResponse(meta.id, meta.phrases) }
             .toTypedArray()
 
-        this._prefix = "http://"
         this._server.start(wait = false)
     }
 
@@ -59,10 +57,18 @@ class WebService : AbstractService {
 
     fun getCasterByToken(token: String): Caster? = this._tokens[token]
 
+    private fun getApiUrl(caster: Caster): String {
+        val host: String = caster.player.virtualHost?.hostName ?: "localhost"
+        val port: String = config.getInt("web.port").toString()
+
+        val api: String = config.getString("web.url.api")!!
+            .replace("%host%", host)
+            .replace("%port%", port)
+        return api
+    }
+
     fun createNewSession(caster: Caster) {
-        val ip: String = caster.player.virtualHost?.hostName ?: "localhost"
-        val api: String = "${this._prefix}$ip:${config.getString("web.port")}"
-        val data: RecogniserData = RecogniserData(this.resetToken(caster), api)
+        val data: RecogniserData = RecogniserData(this.resetToken(caster), this.getApiUrl(caster))
 
         val encoded: String = Base64.encode(
             Json { }
@@ -70,7 +76,7 @@ class WebService : AbstractService {
                 .encodeToByteArray()
         )
 
-        val link: String = "${config.getString("web.recogniser")}?data=$encoded"
+        val link: String = "${config.getString("web.url.recogniser")}?data=$encoded"
         task {
             caster.log("""
                 New session created <yellow><click:open_url:'$link'>[OPEN]</click><reset>
