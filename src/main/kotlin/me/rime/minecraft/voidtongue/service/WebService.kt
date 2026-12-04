@@ -1,11 +1,7 @@
 package me.rime.minecraft.voidtongue.service
 
-import io.ktor.http.ContentType.Application.Json
-import io.ktor.server.application.Application
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.config
