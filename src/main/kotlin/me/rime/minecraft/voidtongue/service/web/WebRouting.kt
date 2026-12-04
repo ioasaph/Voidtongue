@@ -60,7 +60,7 @@ fun Application.game() {
                         return@post
                     }
 
-                    call.respond(HttpStatusCode.OK, StatusResponse(true, meta.id))
+                    call.respond(HttpStatusCode.OK, StatusResponse(true, "Cast spell."))
                     task { Voidtongue.spellService.castSpell(caster, meta) }
                 }
             }
