@@ -49,9 +49,9 @@ class SpellLock {
         fun AbstractSpell.lock(block: Block, locks: Array<LockType>): Boolean
             = lock(this, getLockName(block), locks)
 
-        fun AbstractSpell.unlock(entity: Entity, locks: Array<LockType>)
+        fun AbstractSpell.unlock(entity: Entity)
             = unlock(this, getLockName(entity))
-        fun AbstractSpell.unlock(block: Block, locks: Array<LockType>)
+        fun AbstractSpell.unlock(block: Block)
             = unlock(this, getLockName(block))
 
         fun AbstractSpell.unlockAll()
