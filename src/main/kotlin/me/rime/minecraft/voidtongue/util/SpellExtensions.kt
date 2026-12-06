@@ -15,6 +15,7 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.MainHand
 import org.bukkit.metadata.MetadataValue
 
 private val unbreakable = setOf(Material.BEDROCK, Material.BARRIER)
@@ -101,6 +102,9 @@ private fun Inventory.canStore(item: ItemStack): Boolean {
 
     return false
 }
+
+fun Player.getHeldItem(hand: MainHand): ItemStack
+    = if (hand == mainHand) equipment.itemInMainHand else equipment.itemInOffHand
 
 
 // Entity attributes

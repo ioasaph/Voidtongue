@@ -8,7 +8,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 
 /** Custom item class for special items with extended functionality. */
-abstract class AbstractItem(override val id: String) : Identifiable, Listener {
+abstract class AbstractItem(override val id: String, val modelLength: Double = 0.0) : Identifiable, Listener {
     /** The unique string ID of the item. */
 
     /** The namespaced key used to mark vanilla items as this item. */

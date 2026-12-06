@@ -1,10 +1,14 @@
 package me.rime.minecraft.voidtongue.util
 
+import com.sun.tools.javac.jvm.Items
 import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.data.caster
+import me.rime.minecraft.voidtongue.item.ItemWand
 import me.rime.minecraft.voidtongue.spell.AbstractSpell
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.Material
+import org.bukkit.attribute.Attribute
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.block.Container
@@ -12,9 +16,11 @@ import org.bukkit.block.data.BlockData
 import org.bukkit.block.data.Waterlogged
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
+import org.bukkit.inventory.MainHand
 import org.bukkit.util.Vector
 import org.joml.Quaternionf
 import kotlin.math.*
+
 
 val CARDINALS = arrayOf(
     BlockFace.NORTH,
@@ -98,23 +104,27 @@ fun Location.bezierCurve(control: Location, end: Location, segments: Int): List<
     }
 }
 
-fun Location.leftSide(distance: Double): Location {
+fun Location.getLeftSide(distance: Double): Location {
     val angle = Math.toRadians(yaw.toDouble())
     return clone().add(Vector(cos(angle), 0.0, sin(angle)).multiply(distance))
 }
 
-fun Location.rightSide(distance: Double): Location =
-    leftSide(-distance)
+fun Location.getRightSide(distance: Double): Location = getLeftSide(-distance)
 
-fun Player.leftHand(): Location =
-    location.leftSide(0.55)
+fun Player.getLeftHandLocation(): Location =
+    location.getLeftSide(0.55)
         .add(0.0, 1.2 - if (isSneaking) 0.4 else 0.0, 0.0)
         .add(location.direction.multiply(0.4))
 
-fun Player.rightHand(): Location =
-    location.rightSide(0.55)
+fun Player.getRightHandLocation(): Location =
+    location.getRightSide(0.55)
         .add(0.0, 1.2 - if (isSneaking) 0.4 else 0.0, 0.0)
         .add(location.direction.multiply(0.4))
+
+fun Player.getHandLocation(hand: MainHand): Location
+    = if (hand == MainHand.LEFT) getLeftHandLocation() else getRightHandLocation()
+
+val Player.offHand; get() = if (mainHand == MainHand.RIGHT) MainHand.LEFT else MainHand.RIGHT
 
 fun Location.canFitPlayer(): Boolean =
     block.let {

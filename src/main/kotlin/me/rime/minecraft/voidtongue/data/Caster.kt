@@ -12,6 +12,7 @@ val Player.caster: Caster?
 
 class Caster {
     val player: Player
+    val controls: Controls
 
     val spellCooldowns: MutableMap<SpellMeta, Debounce>
     var spellDebounce: Debounce
@@ -21,6 +22,7 @@ class Caster {
 
     constructor(player: Player) {
         this.player = player
+        this.controls = Controls(this)
 
         this.spellCooldowns = mutableMapOf()
         this.spellDebounce = debounce(5)
