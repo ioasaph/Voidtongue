@@ -1,6 +1,7 @@
 package me.rime.minecraft.voidtongue
 
 import me.rime.minecraft.voidtongue.service.CasterService
+import me.rime.minecraft.voidtongue.service.ConfigService
 import me.rime.minecraft.voidtongue.service.SpellService
 import me.rime.minecraft.voidtongue.service.WebService
 import me.rime.minecraft.voidtongue.util.log
@@ -18,6 +19,7 @@ class Voidtongue : JavaPlugin() {
 
         lateinit var casterService: CasterService
         lateinit var spellService: SpellService
+        lateinit var configService: ConfigService
         lateinit var webService: WebService
 
         fun getNamespace(id: String): NamespacedKey = NamespacedKey(plugin, id)
@@ -30,10 +32,10 @@ class Voidtongue : JavaPlugin() {
 
     override fun onEnable() {
         plugin = this
-        plugin.saveDefaultConfig()
 
         casterService = CasterService()
         spellService = SpellService()
+        configService = ConfigService()
         webService = WebService()
     }
 

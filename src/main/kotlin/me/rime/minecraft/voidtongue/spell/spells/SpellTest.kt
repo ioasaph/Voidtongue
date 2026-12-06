@@ -1,9 +1,6 @@
 package me.rime.minecraft.voidtongue.spell.spells
 
-import me.rime.minecraft.voidtongue.spell.AbstractSpell
-import me.rime.minecraft.voidtongue.spell.SpellCancelReason
-import me.rime.minecraft.voidtongue.spell.SpellContext
-import me.rime.minecraft.voidtongue.spell.SpellMeta
+import me.rime.minecraft.voidtongue.spell.*
 import me.rime.minecraft.voidtongue.util.log
 
 @SpellMeta(
@@ -11,8 +8,10 @@ import me.rime.minecraft.voidtongue.util.log
     phrases = ["debug-ick-us"]
 )
 class SpellTest(context: SpellContext) : AbstractSpell(context) {
+    private val message by "<yellow>what's up gamers".option()
+
     override fun tick() {
-        this.caster.log("<yellow>hi")
+        this.caster.log(this.message)
         this.cancel(SpellCancelReason.Finished)
     }
 }

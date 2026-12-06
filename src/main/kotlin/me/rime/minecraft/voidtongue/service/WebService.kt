@@ -13,7 +13,6 @@ import me.rime.minecraft.voidtongue.service.web.SpellResponse
 import me.rime.minecraft.voidtongue.service.web.game
 import me.rime.minecraft.voidtongue.util.log
 import me.rime.minecraft.voidtongue.util.task
-import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import kotlin.io.encoding.Base64
 import kotlin.random.Random

@@ -1,6 +1,5 @@
 package me.rime.minecraft.voidtongue.item
 
-import me.rime.minecraft.voidtongue.event.CasterLoadEvent
 import me.rime.minecraft.voidtongue.util.format
 import org.bukkit.Material
 import org.bukkit.entity.LivingEntity
