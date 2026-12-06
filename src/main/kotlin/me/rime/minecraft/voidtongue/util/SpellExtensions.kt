@@ -2,14 +2,20 @@
 
 package me.rime.minecraft.voidtongue.util
 
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes.entity
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes.world
+import jdk.internal.lang.stable.StableUtil.array
 import me.rime.minecraft.voidtongue.data.caster
 import me.rime.minecraft.voidtongue.spell.AbstractSpell
 import me.rime.minecraft.voidtongue.spell.SpellCasterDeath
 import me.rime.minecraft.voidtongue.spell.SpellCasterDeathCause
+import org.bukkit.FluidCollisionMode
+import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.Tag
 import org.bukkit.attribute.Attribute
 import org.bukkit.block.Block
+import org.bukkit.entity.Boss
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
@@ -17,6 +23,9 @@ import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.MainHand
 import org.bukkit.metadata.MetadataValue
+import org.bukkit.util.RayTraceResult
+import org.bukkit.util.Vector
+import java.util.function.Predicate
 
 private val unbreakable = setOf(Material.BEDROCK, Material.BARRIER)
 
@@ -30,7 +39,8 @@ fun Player.canAffect(entity: Entity): Boolean {
             return false
         else if (caster?.immune == true || entity.gameMode.isInvulnerable)
             return false
-    }
+    } else if (entity is Boss)
+        return false
 
     return entity == this
 }
@@ -106,6 +116,41 @@ private fun Inventory.canStore(item: ItemStack): Boolean {
 fun Player.getHeldItem(hand: MainHand): ItemStack
     = if (hand == mainHand) equipment.itemInMainHand else equipment.itemInOffHand
 
+// Common functions
+fun AbstractSpell.raytrace(
+    origin: Location = caster.controls.castOrigin,
+    direction: Vector = caster.controls.castDirection,
+    range: Double = 32.0,
+    hitbox: Double = 1.0,
+    fluidCollision: FluidCollisionMode = FluidCollisionMode.NEVER,
+    lineOfSight: Boolean = true,
+    entityFilter: Predicate<Entity> = { it != player && player.canAffect(it) },
+    blockFilter: Predicate<Block> = { it.isSolid }
+): RayTraceResult? = origin.world.rayTrace(
+    origin,
+    direction,
+    range,
+    fluidCollision,
+    lineOfSight,
+    hitbox,
+    entityFilter,
+    blockFilter
+)
+
+fun AbstractSpell.raytraceEntity(
+    range: Double = 32.0,
+    hitboxes: Array<Double> = arrayOf(0.5, 0.75, 1.0, 1.25, 1.5),
+    lineOfSight: Boolean = true,
+    filter: Predicate<Entity> = { player.canAffect(it) }
+): RayTraceResult? {
+    repeat(hitboxes.size) {
+        val result: RayTraceResult? = raytrace(range = range, hitbox = hitboxes[it], lineOfSight = lineOfSight, entityFilter = filter)
+        if (result?.hitEntity != null && result.hitEntity != player)
+            return result
+    }
+
+    return null
+}
 
 // Entity attributes
 

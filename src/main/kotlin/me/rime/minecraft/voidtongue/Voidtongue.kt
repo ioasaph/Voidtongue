@@ -1,5 +1,6 @@
 package me.rime.minecraft.voidtongue
 
+import de.slikey.effectlib.EffectManager
 import me.rime.minecraft.voidtongue.data.registry.ItemRegistry
 import me.rime.minecraft.voidtongue.service.CasterService
 import me.rime.minecraft.voidtongue.service.ConfigService
@@ -18,6 +19,8 @@ class Voidtongue : JavaPlugin() {
     companion object {
         lateinit var plugin: Voidtongue
 
+        lateinit var effectManager: EffectManager
+
         lateinit var casterService: CasterService
         lateinit var spellService: SpellService
         lateinit var configService: ConfigService
@@ -35,6 +38,8 @@ class Voidtongue : JavaPlugin() {
 
     override fun onEnable() {
         plugin = this
+
+        effectManager = EffectManager(this)
 
         casterService = CasterService()
         spellService = SpellService()

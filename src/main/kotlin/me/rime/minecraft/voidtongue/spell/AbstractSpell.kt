@@ -34,7 +34,7 @@ abstract class AbstractSpell {
 
     abstract fun tick()
 
-    open fun cancel(reason: SpellCancelReason) {
+    open fun cancel(reason: SpellCancelReason = SpellCancelReason.Finished) {
         if (this.cancelled)
             return
 

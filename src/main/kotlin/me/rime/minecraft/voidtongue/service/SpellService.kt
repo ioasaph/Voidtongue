@@ -4,8 +4,10 @@ import com.google.common.collect.ImmutableSet
 import com.google.common.reflect.ClassPath
 import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.Voidtongue.Companion.items
+import me.rime.minecraft.voidtongue.Voidtongue.Companion.registerListener
 import me.rime.minecraft.voidtongue.data.Caster
 import me.rime.minecraft.voidtongue.event.SpellCastEvent
+import me.rime.minecraft.voidtongue.listener.SpellListener
 import me.rime.minecraft.voidtongue.spell.*
 import me.rime.minecraft.voidtongue.util.Debounce
 import me.rime.minecraft.voidtongue.util.action
@@ -34,6 +36,7 @@ class SpellService : AbstractService {
         this._runner = SpellRunner(this._active)
 
         this._runner.runTaskTimer(Voidtongue.plugin, 0, 1)
+        registerListener(SpellListener())
     }
 
     fun castSpell(caster: Caster, meta: SpellMeta) {
