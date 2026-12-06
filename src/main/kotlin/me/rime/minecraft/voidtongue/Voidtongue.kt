@@ -1,5 +1,6 @@
 package me.rime.minecraft.voidtongue
 
+import me.rime.minecraft.voidtongue.data.registry.ItemRegistry
 import me.rime.minecraft.voidtongue.service.CasterService
 import me.rime.minecraft.voidtongue.service.ConfigService
 import me.rime.minecraft.voidtongue.service.SpellService
@@ -22,6 +23,8 @@ class Voidtongue : JavaPlugin() {
         lateinit var configService: ConfigService
         lateinit var webService: WebService
 
+        lateinit var items: ItemRegistry
+
         fun getNamespace(id: String): NamespacedKey = NamespacedKey(plugin, id)
 
         fun registerListener(listener: Listener) {
@@ -37,6 +40,8 @@ class Voidtongue : JavaPlugin() {
         spellService = SpellService()
         configService = ConfigService()
         webService = WebService()
+
+        items = ItemRegistry()
     }
 
     override fun onDisable() {

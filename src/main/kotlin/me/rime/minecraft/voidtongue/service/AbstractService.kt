@@ -1,11 +1,11 @@
 package me.rime.minecraft.voidtongue.service
 
-import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.Voidtongue.Companion.registerListener
 import org.bukkit.event.Listener
 
 abstract class AbstractService : Listener {
     protected constructor() {
-        Voidtongue.registerListener(this)
+        registerListener(this)
     }
 
     abstract fun stop()

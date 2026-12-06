@@ -3,9 +3,9 @@ package me.rime.minecraft.voidtongue.service
 import com.google.common.collect.ImmutableSet
 import com.google.common.reflect.ClassPath
 import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.Voidtongue.Companion.items
 import me.rime.minecraft.voidtongue.data.Caster
 import me.rime.minecraft.voidtongue.event.SpellCastEvent
-import me.rime.minecraft.voidtongue.item.Items
 import me.rime.minecraft.voidtongue.spell.*
 import me.rime.minecraft.voidtongue.util.Debounce
 import me.rime.minecraft.voidtongue.util.action
@@ -54,7 +54,7 @@ class SpellService : AbstractService {
     }
 
     fun canCastSpell(caster: Caster, meta: SpellMeta): Boolean {
-        if (!caster.spellDebounce() || !Items.wand.hasWandEquipped(caster.player))
+        if (!caster.spellDebounce() || !items.wand.hasWandEquipped(caster.player))
             return false
 
         val cooldown: Debounce? = caster.spellCooldowns[meta]

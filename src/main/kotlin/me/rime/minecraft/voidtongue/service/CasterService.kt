@@ -1,6 +1,6 @@
 package me.rime.minecraft.voidtongue.service
 
-import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.Voidtongue.Companion.registerListener
 import me.rime.minecraft.voidtongue.data.Caster
 import me.rime.minecraft.voidtongue.event.CasterLoadEvent
 import me.rime.minecraft.voidtongue.event.CasterRemoveEvent
@@ -11,7 +11,7 @@ class CasterService : AbstractService {
     private val casters: MutableMap<Player, Caster> = mutableMapOf()
 
     constructor() : super() {
-        Voidtongue.registerListener(CasterListener())
+        registerListener(CasterListener())
     }
 
     fun getCaster(player: Player): Caster? = this.casters[player]

@@ -1,30 +1,18 @@
 package me.rime.minecraft.voidtongue.item
 
 import me.rime.minecraft.voidtongue.Voidtongue
+import me.rime.minecraft.voidtongue.data.registry.Identifiable
 import org.bukkit.NamespacedKey
 import org.bukkit.event.Listener
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 
 /** Custom item class for special items with extended functionality. */
-abstract class AbstractItem : Listener {
+abstract class AbstractItem(override val id: String) : Identifiable, Listener {
     /** The unique string ID of the item. */
-    protected val id: String
 
     /** The namespaced key used to mark vanilla items as this item. */
-    protected val namespace: NamespacedKey
-
-    /**
-     * Constructs a new item with the given ID.
-     *
-     * IDs may only contain lowercase alphanumeric characters, periods, underscores, hyphens, and forward slashes.
-     * @param id The ID for the item to be recognised by
-     */
-    protected constructor(id: String) {
-        this.id = id
-        this.namespace = Voidtongue.getNamespace("item/${id}")
-        Voidtongue.registerListener(this)
-    }
+    protected val namespace: NamespacedKey = Voidtongue.getNamespace("item/${id}")
 
     /**
      * Intermediate step to create the initial item and apply metadata.
