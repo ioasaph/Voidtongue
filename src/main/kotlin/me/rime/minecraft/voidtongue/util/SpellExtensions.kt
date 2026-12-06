@@ -9,9 +9,12 @@ import me.rime.minecraft.voidtongue.data.caster
 import me.rime.minecraft.voidtongue.spell.AbstractSpell
 import me.rime.minecraft.voidtongue.spell.SpellCasterDeath
 import me.rime.minecraft.voidtongue.spell.SpellCasterDeathCause
+import net.kyori.adventure.sound.Sound.sound
 import org.bukkit.FluidCollisionMode
 import org.bukkit.Location
 import org.bukkit.Material
+import org.bukkit.Sound
+import org.bukkit.SoundCategory
 import org.bukkit.Tag
 import org.bukkit.attribute.Attribute
 import org.bukkit.block.Block
@@ -35,15 +38,18 @@ fun Player.canAffect(block: Block): Boolean =
 
 fun Player.canAffect(entity: Entity): Boolean {
     if (entity is Player) {
-        if (entity.isVanished())
+        if (entity == this || entity.isVanished())
             return false
         else if (caster?.immune == true || entity.gameMode.isInvulnerable)
             return false
     } else if (entity is Boss)
         return false
 
-    return entity == this
+    return true
 }
+
+fun AbstractSpell.canAffect(entity: Entity?): Boolean = entity != null && player.canAffect(entity)
+fun AbstractSpell.canAffect(block: Block?): Boolean = block != null && player.canAffect(block)
 
 fun Entity.isVanished(): Boolean =
     getMetadata("vanished").any(MetadataValue::asBoolean)
@@ -150,6 +156,15 @@ fun AbstractSpell.raytraceEntity(
     }
 
     return null
+}
+
+fun Location.playSound(
+    sound: Sound,
+    category: SoundCategory = SoundCategory.MASTER,
+    volume: Float = 1.0f,
+    pitch: Float = 1.0f
+) {
+    this.world.playSound(this, sound, category, volume, pitch)
 }
 
 // Entity attributes

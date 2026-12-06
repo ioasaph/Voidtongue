@@ -162,6 +162,7 @@
             <groupId>com.github.Vivecraft</groupId>
             <artifactId>Vivecraft-Spigot-Extension</artifactId>
             <version>1.3.17-0</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 </project>

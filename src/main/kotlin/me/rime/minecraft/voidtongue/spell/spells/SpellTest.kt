@@ -9,10 +9,13 @@ import me.rime.minecraft.voidtongue.util.log
     phrases = ["debug-ick-us"]
 )
 class SpellTest(context: SpellContext) : AbstractSpell(context) {
-    private val message by "<yellow>what's up gamers".option()
+    private val _message by "<yellow>what's up gamers".option()
+
+    override fun init() {
+        this.caster.log(_message)
+    }
 
     override fun tick() {
-        this.caster.log(this.message)
-        this.cancel(SpellCancelReason.Finished)
+        this.cancel()
     }
 }

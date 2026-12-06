@@ -42,7 +42,7 @@ class ConfigService : AbstractService {
     }
 
     fun <T> getSpellOption(spell: AbstractSpell, property: KProperty<*>, default: T): T {
-        val option: String = camelToSnakeCase(property.name)
+        val option: String = camelToSnakeCase(property.name.removePrefix("_"))
         val path: String = getSpellOptionPath(spell.meta.id, option)
 
         @Suppress("UNCHECKED_CAST")
