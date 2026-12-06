@@ -17,7 +17,11 @@ fun log(message: String, level: Level = Level.INFO) =
 
 fun format(message: String): Component = mm.deserialize(message)
 
-fun Player.log(message: String) =
-    this.sendMessage(prefix.append(format(message)))
+fun Player.log(message: String)
+    = this.sendMessage(prefix.append(format(message)))
+
+fun Player.action(message: String)
+    = this.sendActionBar(format("<grey>»<reset> $message <reset><grey>«"))
 
 fun Caster.log(message: String) = this.player.log(message)
+fun Caster.action(message: String) = this.player.action(message)

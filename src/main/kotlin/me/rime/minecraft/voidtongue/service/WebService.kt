@@ -38,7 +38,7 @@ class WebService : AbstractService {
         ) { game() }
 
         this.spellList = Voidtongue.spellService.spells
-            .map { meta -> SpellResponse(meta.id, meta.phrases) }
+            .map { meta -> SpellResponse(meta.id, meta.name, meta.phrases) }
             .toTypedArray()
 
         this._server.start(wait = false)

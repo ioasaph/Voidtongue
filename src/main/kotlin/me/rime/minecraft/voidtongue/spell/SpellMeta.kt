@@ -4,6 +4,7 @@ package me.rime.minecraft.voidtongue.spell
 @Retention(AnnotationRetention.RUNTIME)
 annotation class SpellMeta(
     val id: String,
+    val name: String,
     val phrases: Array<String> = [],
     val policy: Array<SpellPolicy> = [SpellPolicy.Online],
     val colour: String = "#FFFFFF"

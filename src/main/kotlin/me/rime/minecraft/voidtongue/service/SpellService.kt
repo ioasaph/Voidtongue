@@ -8,6 +8,7 @@ import me.rime.minecraft.voidtongue.event.SpellCastEvent
 import me.rime.minecraft.voidtongue.item.Items
 import me.rime.minecraft.voidtongue.spell.*
 import me.rime.minecraft.voidtongue.util.Debounce
+import me.rime.minecraft.voidtongue.util.action
 import me.rime.minecraft.voidtongue.util.debounce
 import me.rime.minecraft.voidtongue.util.log
 import java.lang.reflect.Constructor
@@ -48,6 +49,7 @@ class SpellService : AbstractService {
 
         spell.caster.spellCooldowns[spell.meta] = debounce(SPELL_COOLDOWN)
         spell.caster.spellDebounce = debounce(CAST_DEBOUNCE)
+        spell.caster.action(spell.meta.name)
         this._active.add(spell)
     }
 

@@ -2,7 +2,6 @@ package me.rime.minecraft.voidtongue.spell
 
 import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.util.log
-import me.rime.minecraft.voidtongue.util.name
 import org.bukkit.scheduler.BukkitRunnable
 import java.util.logging.Level
 

@@ -5,6 +5,7 @@ import me.rime.minecraft.voidtongue.util.log
 
 @SpellMeta(
     id = "test",
+    name = "Debuggicus",
     phrases = ["debug-ick-us"]
 )
 class SpellTest(context: SpellContext) : AbstractSpell(context) {
