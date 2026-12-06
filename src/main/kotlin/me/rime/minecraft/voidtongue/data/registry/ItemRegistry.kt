@@ -3,7 +3,6 @@ package me.rime.minecraft.voidtongue.data.registry
 import me.rime.minecraft.voidtongue.Voidtongue.Companion.registerListener
 import me.rime.minecraft.voidtongue.item.AbstractItem
 import me.rime.minecraft.voidtongue.item.ItemWand
-import me.rime.minecraft.voidtongue.util.log
 
 class ItemRegistry : AbstractRegistry<AbstractItem>() {
     val wand = register(ItemWand())

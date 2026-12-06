@@ -2,6 +2,7 @@ package me.rime.minecraft.voidtongue.spell
 
 import me.rime.minecraft.voidtongue.data.Caster
 import me.rime.minecraft.voidtongue.event.SpellCancelEvent
+import org.bukkit.Location
 import org.bukkit.entity.Player
 
 abstract class AbstractSpell {
@@ -25,8 +26,11 @@ abstract class AbstractSpell {
     }
 
     open fun init() {
+        require(!this.initialised)
         this.initialised = true
     }
+
+    open fun getLocations(): Set<Location> = setOf()
 
     abstract fun tick()
 
