@@ -29,6 +29,8 @@ class SpellLaunch(context: SpellContext) : AbstractSpell(context) {
     private lateinit var _effect: HelixEffect
 
     override fun init() {
+        super.init()
+
         val entity: Entity? = raytraceEntity()?.hitEntity
         if (entity == null || !lock(entity, arrayOf(SpellLock.LockType.Displacement)))
             return cancel()
@@ -48,8 +50,6 @@ class SpellLaunch(context: SpellContext) : AbstractSpell(context) {
 
         _target.velocity = _origin.direction.clone().multiply(_force)
         _origin.playSound(Sound.ENTITY_WITHER_SHOOT, volume = 0.25f, pitch = 0.65f)
-
-        super.init()
     }
 
     override fun tick() {

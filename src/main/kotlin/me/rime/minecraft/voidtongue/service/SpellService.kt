@@ -52,7 +52,7 @@ class SpellService : AbstractService {
 
         spell.caster.spellCooldowns[spell.meta] = debounce(SPELL_COOLDOWN)
         spell.caster.spellDebounce = debounce(CAST_DEBOUNCE)
-        spell.caster.action(spell.meta.name)
+        spell.caster.action("<${spell.meta.colour}>${spell.meta.name}")
         this._active.add(spell)
     }
 

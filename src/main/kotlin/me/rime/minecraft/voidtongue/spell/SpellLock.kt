@@ -39,6 +39,9 @@ class SpellLock {
             return false
         }
 
+        private fun getLock(name: String, lock: LockType): SpellLock?
+            = LOCKED[name]?.find { lock in it.locks }
+
         fun AbstractSpell.isLocked(entity: Entity, locks: Array<LockType>): Boolean
             = isLocked(getLockName(entity), locks)
         fun AbstractSpell.isLocked(block: Block, locks: Array<LockType>): Boolean
@@ -48,6 +51,11 @@ class SpellLock {
             = lock(this, getLockName(entity), locks)
         fun AbstractSpell.lock(block: Block, locks: Array<LockType>): Boolean
             = lock(this, getLockName(block), locks)
+
+        fun AbstractSpell.getLock(entity: Entity, lock: LockType): SpellLock?
+            = getLock(getLockName(entity), lock)
+        fun AbstractSpell.getLock(block: Block, lock: LockType): SpellLock?
+            = getLock(getLockName(block), lock)
 
         fun AbstractSpell.unlock(entity: Entity)
             = unlock(this, getLockName(entity))
