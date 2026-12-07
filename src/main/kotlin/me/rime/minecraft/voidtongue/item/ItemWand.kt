@@ -27,23 +27,23 @@ class ItemWand : AbstractItem("wand", 0.3) {
     }
 
     fun containsWand(inventory: Inventory?): Boolean =
-        inventory?.storageContents?.any(this::isInstance) == true
+        inventory?.storageContents?.any(::isInstance) == true
 
-    fun hasWand(holder: InventoryHolder?): Boolean = this.containsWand(holder?.inventory)
-    fun hasWandEquipped(caster: LivingEntity?): Boolean = this.isInstance(caster?.equipment?.itemInMainHand)
+    fun hasWand(holder: InventoryHolder?): Boolean = containsWand(holder?.inventory)
+    fun hasWandEquipped(caster: LivingEntity?): Boolean = isInstance(caster?.equipment?.itemInMainHand)
 
     @EventHandler
     fun onWandDropDeath(event: PlayerDeathEvent) { // Prevent wands being lost on death
         event.drops.removeIf(this::isInstance) // Does remove duplicates
-        event.itemsToKeep.add(this.build())
+        event.itemsToKeep.add(create())
     }
 
     @EventHandler
     fun onWandDrop(event: PlayerDropItemEvent) {
-        if (!this.isInstance(event.itemDrop.itemStack))
+        if (!isInstance(event.itemDrop.itemStack))
             return
 
-        if (event.player.inventory.count(this::isInstance) == 0) { // Have at least one wand
+        if (event.player.inventory.count(::isInstance) == 0) { // Have at least one wand
             event.isCancelled = true
             event.player.log("<red>You can't drop your only wand.")
         }
