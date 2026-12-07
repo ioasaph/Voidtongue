@@ -1,6 +1,10 @@
 package me.rime.minecraft.voidtongue
 
 import de.slikey.effectlib.EffectManager
+import io.papermc.paper.plugin.lifecycle.event.LifecycleEvent
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
+import me.rime.minecraft.voidtongue.command.CastCommand
+import me.rime.minecraft.voidtongue.command.ReloadCommand
 import me.rime.minecraft.voidtongue.data.registry.ItemRegistry
 import me.rime.minecraft.voidtongue.service.CasterService
 import me.rime.minecraft.voidtongue.service.ConfigService
@@ -47,6 +51,11 @@ class Voidtongue : JavaPlugin() {
         webService = WebService()
 
         items = ItemRegistry()
+
+        lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) {
+            it.registrar().register("vtr", ReloadCommand())
+            it.registrar().register("cast", CastCommand())
+        }
     }
 
     override fun onDisable() {

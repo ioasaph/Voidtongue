@@ -19,6 +19,7 @@ import org.bukkit.Tag
 import org.bukkit.attribute.Attribute
 import org.bukkit.block.Block
 import org.bukkit.entity.Boss
+import org.bukkit.entity.Display
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
@@ -29,6 +30,7 @@ import org.bukkit.metadata.MetadataValue
 import org.bukkit.util.RayTraceResult
 import org.bukkit.util.Vector
 import java.util.function.Predicate
+import kotlin.reflect.KMutableProperty0
 
 private val unbreakable = setOf(Material.BEDROCK, Material.BARRIER)
 
@@ -143,9 +145,10 @@ fun AbstractSpell.raytrace(
     blockFilter
 )
 
+private val standardHitboxes: Array<Double> = arrayOf(0.0, 0.05, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5)
 fun AbstractSpell.raytraceEntity(
     range: Double = 32.0,
-    hitboxes: Array<Double> = arrayOf(0.5, 0.75, 1.0, 1.25, 1.5),
+    hitboxes: Array<Double> = standardHitboxes,
     lineOfSight: Boolean = true,
     filter: Predicate<Entity> = { player.canAffect(it) }
 ): RayTraceResult? {
@@ -165,6 +168,20 @@ fun Location.playSound(
     pitch: Float = 1.0f
 ) {
     this.world.playSound(this, sound, category, volume, pitch)
+}
+
+fun Display.rescale(x: Float, y: Float, z: Float) {
+    val t = transformation
+    t.scale.set(x, y, z)
+    transformation = t
+}
+
+fun Display.rescale(d: Double) {
+    rescale(d.toFloat(), d.toFloat(), d.toFloat())
+}
+
+inline fun <T> KMutableProperty0<T>.ifInit(block: (T) -> Unit) {
+    runCatching(::get).getOrNull()?.let(block)
 }
 
 // Entity attributes

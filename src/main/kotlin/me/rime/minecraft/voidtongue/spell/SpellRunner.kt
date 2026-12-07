@@ -25,7 +25,7 @@ class SpellRunner(private val _active: MutableSet<AbstractSpell>) : BukkitRunnab
     }
 
     private fun tick(spell: AbstractSpell) {
-        val result: Result<Unit> = spell.runCatching { if (!initialised) init(); tick() }
+        val result: Result<Unit> = spell.runCatching { if (!initialised) init(); if (!cancelled) tick() }
         if (result.isSuccess)
             return
 

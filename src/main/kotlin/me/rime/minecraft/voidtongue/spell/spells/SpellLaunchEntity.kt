@@ -15,12 +15,12 @@ import org.bukkit.Sound
 import org.bukkit.entity.Entity
 
 @SpellMeta(
-    id = "launch",
+    id = "launch_entity",
     name = "Flipendo",
     phrases = ["flip-en-dough", "flip-in-dough"],
     colour = "#5988D9"
 )
-class SpellLaunch(context: SpellContext) : AbstractSpell(context) {
+class SpellLaunchEntity(context: SpellContext) : AbstractSpell(context) {
     private val _force by 1.5.option()
 
     private val _origin: Location = controls.castOrigin
@@ -32,7 +32,7 @@ class SpellLaunch(context: SpellContext) : AbstractSpell(context) {
         super.init()
 
         val entity: Entity? = raytraceEntity()?.hitEntity
-        if (entity == null || !lock(entity, arrayOf(SpellLock.LockType.Displacement)))
+        if (entity == null || !lock(entity, setOf(SpellLock.LockType.Displacement)))
             return cancel()
 
         _target = entity
@@ -45,7 +45,7 @@ class SpellLaunch(context: SpellContext) : AbstractSpell(context) {
         _effect.orient = true
         _effect.enableRotation = true
         _effect.iterations = 10
-        _effect.type = EffectType.REPEATING
+        _effect.type = EffectType.INSTANT
         _effect.particle = Particle.SMALL_GUST
 
         _target.velocity = _origin.direction.clone().multiply(_force)
@@ -53,11 +53,13 @@ class SpellLaunch(context: SpellContext) : AbstractSpell(context) {
     }
 
     override fun tick() {
-        if (!canAffect(_target) || _target.isDead || runningTicks > _effect.iterations) return cancel()
+        if (
+            !canAffect(_target)
+            || _target.isDead
+            || runningTicks > _effect.iterations
+        ) return cancel()
 
-        _effect.apply {
-            location = _target.location.setDirection(_origin.direction)
-            onRun()
-        }
+        _effect.location = _target.location.setDirection(_origin.direction)
+        _effect.onRun()
     }
 }

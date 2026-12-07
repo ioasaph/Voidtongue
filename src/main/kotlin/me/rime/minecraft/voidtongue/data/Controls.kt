@@ -73,18 +73,19 @@ class Controls(private val _caster: Caster) {
     }
 
     fun getHandExtreme(hand: MainHand): Location {
+        val handLoc: Location = getHandLocation(hand)
         var itemSize: Double = SIZE_ITEM_DEFAULT
 
         val heldItem: ItemStack = _player.getHeldItem(hand)
-        if (!heldItem.isEmpty)
-            itemSize = items.find { it.isInstance(heldItem) }?.modelLength ?: itemSize
+        if (heldItem.isEmpty)
+            return handLoc
+
+        itemSize = items.find { it.isInstance(heldItem) }?.modelLength ?: itemSize
         if (!kbm)
             itemSize *= SIZE_ITEM_MULT_VR
 
         val scale: Double = _player.getAttribute(Attribute.SCALE)?.value ?: 1.0
         itemSize *= scale
-
-        val handLoc: Location = getHandLocation(hand)
 
         if (kbm) {
             handLoc.add(handLoc.getDirection().multiply(itemSize))

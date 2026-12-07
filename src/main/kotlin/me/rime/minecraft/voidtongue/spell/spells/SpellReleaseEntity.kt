@@ -12,12 +12,12 @@ import org.bukkit.entity.Entity
 @SpellMeta(
     id = "levitate_entity_release",
     name = "Liberacorpus",
-    phrases = ["lib-era-core-pus"],
+    phrases = ["lee-bear-a-core-pus", "lib-era-core-pus"],
     colour = "#5988D9"
 )
-class SpellLevitateEntityRelease(context: SpellContext) : AbstractSpell(context) {
+class SpellReleaseEntity(context: SpellContext) : AbstractSpell(context) {
     override fun init() {
-        val entity: Entity? = raytraceEntity(filter = { isLocked(it, arrayOf(SpellLock.LockType.Displacement)) })?.hitEntity
+        val entity: Entity? = raytraceEntity(filter = { isLocked(it, setOf(SpellLock.LockType.Displacement)) })?.hitEntity
         if (entity == null)
             return cancel()
 

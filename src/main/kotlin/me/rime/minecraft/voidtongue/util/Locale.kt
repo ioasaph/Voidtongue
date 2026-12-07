@@ -2,12 +2,6 @@ package me.rime.minecraft.voidtongue.util
 
 private const val prefix: String = "vt"
 
-// Spells
-private const val spells: String = "$prefix.spell."
-
-//fun SpellMeta.localise(key: String): String = "$spells.${this.id}.$key"
-//val SpellMeta.name: String; get() = "<tr_or:${localise("name")}:'${this.id}'>"
-
 // Misc
 fun camelToSnakeCase(text: String): String {
     val sb: StringBuilder = StringBuilder()
@@ -16,6 +10,7 @@ fun camelToSnakeCase(text: String): String {
         if (letter.isUpperCase()) {
             sb.append('_')
             sb.append(letter.lowercase())
+            continue
         }
 
         sb.append(letter)
