@@ -2,14 +2,11 @@
 
 package me.rime.minecraft.voidtongue.util
 
-import io.papermc.paper.command.brigadier.argument.ArgumentTypes.entity
-import io.papermc.paper.command.brigadier.argument.ArgumentTypes.world
-import jdk.internal.lang.stable.StableUtil.array
+import me.rime.minecraft.voidtongue.Voidtongue.Companion.getNamespace
 import me.rime.minecraft.voidtongue.data.caster
 import me.rime.minecraft.voidtongue.spell.AbstractSpell
 import me.rime.minecraft.voidtongue.spell.SpellCasterDeath
 import me.rime.minecraft.voidtongue.spell.SpellCasterDeathCause
-import net.kyori.adventure.sound.Sound.sound
 import org.bukkit.FluidCollisionMode
 import org.bukkit.Location
 import org.bukkit.Material
@@ -17,6 +14,7 @@ import org.bukkit.Sound
 import org.bukkit.SoundCategory
 import org.bukkit.Tag
 import org.bukkit.attribute.Attribute
+import org.bukkit.attribute.AttributeModifier
 import org.bukkit.block.Block
 import org.bukkit.entity.Boss
 import org.bukkit.entity.Display
@@ -161,7 +159,7 @@ fun AbstractSpell.raytraceEntity(
     return null
 }
 
-fun Location.playSound(
+fun Location.sound(
     sound: Sound,
     category: SoundCategory = SoundCategory.MASTER,
     volume: Float = 1.0f,
@@ -185,5 +183,20 @@ inline fun <T> KMutableProperty0<T>.ifInit(block: (T) -> Unit) {
 }
 
 // Entity attributes
+
+fun LivingEntity.setWeightless(weightless: Boolean) {
+    getAttribute(Attribute.GRAVITY)?.let { attr ->
+        val modifier: AttributeModifier = AttributeModifier(
+            getNamespace("attribute/weightless"),
+            -1.0,
+            AttributeModifier.Operation.MULTIPLY_SCALAR_1
+        )
+
+        if (weightless)
+            attr.addTransientModifier(modifier)
+        else
+            attr.removeModifier(modifier)
+    }
+}
 
 val LivingEntity.maxHealth: Double; get() = this.getAttribute(Attribute.MAX_HEALTH)?.value ?: 0.0

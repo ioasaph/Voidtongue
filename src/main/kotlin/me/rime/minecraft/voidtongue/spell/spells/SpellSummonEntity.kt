@@ -2,7 +2,6 @@ package me.rime.minecraft.voidtongue.spell.spells
 
 import de.slikey.effectlib.EffectType
 import de.slikey.effectlib.effect.HelixEffect
-import io.papermc.paper.registry.data.dialog.body.DialogBody.item
 import me.rime.minecraft.voidtongue.Voidtongue.Companion.effectManager
 import me.rime.minecraft.voidtongue.spell.*
 import me.rime.minecraft.voidtongue.spell.SpellLock.Companion.isLocked
@@ -69,9 +68,9 @@ class SpellSummonEntity(context: SpellContext) : AbstractSpell(context) {
         _effect.type = EffectType.INSTANT
         _effect.particle = Particle.SMALL_GUST
 
-        _target.setGravity(false)
-        controls.castOrigin.playSound(Sound.ENTITY_FISHING_BOBBER_THROW, SoundCategory.PLAYERS, 0.5f, 0.5f)
-        _target.location.playSound(Sound.ENTITY_WITHER_SHOOT, SoundCategory.PLAYERS, 0.25f, 0.65f)
+        controls.castOrigin.sound(Sound.ENTITY_FISHING_BOBBER_THROW, SoundCategory.PLAYERS, 0.5f, 0.5f)
+        _target.location.sound(Sound.ENTITY_WITHER_SHOOT, SoundCategory.PLAYERS, 0.25f, 0.65f)
+        (_target as? LivingEntity)?.setWeightless(true)
     }
 
     override fun tick() {
@@ -82,7 +81,7 @@ class SpellSummonEntity(context: SpellContext) : AbstractSpell(context) {
         )
             return cancel()
 
-        (_target as? LivingEntity)?.noDamageTicks = 1
+        (_target as? LivingEntity)?.noDamageTicks = 5
 
         val dest: Location = if (_target is ItemDisplay)
             if (player.equipment.itemInOffHand.isEmpty) controls.offHand else controls.mainHandExtreme
@@ -122,8 +121,9 @@ class SpellSummonEntity(context: SpellContext) : AbstractSpell(context) {
         super.cancel(reason)
 
         ::_target.ifInit {
-            it.setGravity(true)
-            if (it is ItemDisplay) {
+            if (it is LivingEntity) {
+                it.setWeightless(false)
+            } else if (it is ItemDisplay) {
                 it.remove()
                 if (reason != SpellCancelReason.Finished)
                     it.world.dropItem(it.location, it.itemStack) {

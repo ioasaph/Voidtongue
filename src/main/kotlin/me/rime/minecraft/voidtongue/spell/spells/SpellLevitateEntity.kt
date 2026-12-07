@@ -1,6 +1,5 @@
 package me.rime.minecraft.voidtongue.spell.spells
 
-import me.rime.minecraft.voidtongue.Voidtongue
 import me.rime.minecraft.voidtongue.spell.*
 import me.rime.minecraft.voidtongue.spell.SpellLock.Companion.isLocked
 import me.rime.minecraft.voidtongue.spell.SpellLock.Companion.lock
@@ -8,19 +7,17 @@ import me.rime.minecraft.voidtongue.util.canAffect
 import me.rime.minecraft.voidtongue.util.collisionRadius
 import me.rime.minecraft.voidtongue.util.format
 import me.rime.minecraft.voidtongue.util.ifInit
-import me.rime.minecraft.voidtongue.util.playSound
+import me.rime.minecraft.voidtongue.util.sound
 import me.rime.minecraft.voidtongue.util.raytraceEntity
 import me.rime.minecraft.voidtongue.util.rescale
+import me.rime.minecraft.voidtongue.util.setWeightless
 import me.rime.minecraft.voidtongue.util.towards
 import org.bukkit.Color
 import org.bukkit.Location
 import org.bukkit.Sound
 import org.bukkit.SoundCategory
-import org.bukkit.attribute.Attribute
-import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.*
 import org.bukkit.event.entity.CreatureSpawnEvent
-import org.bukkit.util.Transformation
 
 
 @SpellMeta(
@@ -66,15 +63,15 @@ class SpellLevitateEntity(context: SpellContext) : AbstractSpell(context) {
             it.interpolationDelay = 0
             it.interpolationDuration = 10
             it.rescale(indicatorSize())
-            it.text(format("<colour:${meta.colour}>\uD83D\uDD18"))
+            it.text(format("<colour:${meta.colour}>☐"))
         }
 
-       _target.setGravity(false)
+       _target.setWeightless(true)
     }
 
-    private fun indicatorSize(): Double = 1.1 * _target.collisionRadius()
+    private fun indicatorSize(): Double = 10.1 * _target.collisionRadius()
     private fun indicatorLocation(): Location {
-        val loc: Location = _target.location.subtract(0.0, _target.height * 0.5, 0.0)
+        val loc: Location = _target.location
         loc.pitch = 0.0f
         return loc
     }
@@ -90,7 +87,8 @@ class SpellLevitateEntity(context: SpellContext) : AbstractSpell(context) {
         if (controls.swinging) {
             this._target.velocity = controls.castOrigin.direction.multiply(_throwForce)
             return cancel()
-        }
+        } else if (controls.interacting)
+            return cancel()
 
         (_target as? Creature)?.target = null
 
@@ -115,13 +113,13 @@ class SpellLevitateEntity(context: SpellContext) : AbstractSpell(context) {
         _indicator.teleport(indicatorLocation())
 
         if (this.runningTicks % 15 == 0)
-            targetLoc.playSound(Sound.ENTITY_BREEZE_IDLE_GROUND, SoundCategory.PLAYERS, 0.5f, 0.5f)
+            targetLoc.sound(Sound.ENTITY_BREEZE_IDLE_GROUND, SoundCategory.PLAYERS, 0.5f, 0.5f)
     }
 
     override fun cancel(reason: SpellCancelReason) {
         super.cancel(reason)
 
-        ::_target.ifInit { it.setGravity(true) }
+        ::_target.ifInit { it.setWeightless(false) }
         ::_indicator.ifInit { it.remove() }
     }
 }

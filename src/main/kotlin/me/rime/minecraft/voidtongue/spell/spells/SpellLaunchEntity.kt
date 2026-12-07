@@ -7,7 +7,7 @@ import me.rime.minecraft.voidtongue.spell.*
 import me.rime.minecraft.voidtongue.spell.SpellLock.Companion.lock
 import me.rime.minecraft.voidtongue.util.canAffect
 import me.rime.minecraft.voidtongue.util.collisionRadius
-import me.rime.minecraft.voidtongue.util.playSound
+import me.rime.minecraft.voidtongue.util.sound
 import me.rime.minecraft.voidtongue.util.raytraceEntity
 import org.bukkit.Location
 import org.bukkit.Particle
@@ -49,7 +49,7 @@ class SpellLaunchEntity(context: SpellContext) : AbstractSpell(context) {
         _effect.particle = Particle.SMALL_GUST
 
         _target.velocity = _origin.direction.clone().multiply(_force)
-        _origin.playSound(Sound.ENTITY_WITHER_SHOOT, volume = 0.25f, pitch = 0.65f)
+        _origin.sound(Sound.ENTITY_WITHER_SHOOT, volume = 0.25f, pitch = 0.65f)
     }
 
     override fun tick() {
